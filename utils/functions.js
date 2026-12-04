@@ -8,15 +8,16 @@ export const getBaseUrl = () => {
 // normalize output from either JSON or DB row, keeping only UI relevant data thus the sensitive info is omitted! use this to prepare data to serve in client component.
 export function transformForFrontend(data) {
 
-    if (!data || data.trim === '') return;
+    if (!data) return;
 
+    const mascotIdentity = data.mascot_identity ?? {};
 
     const brandId = data.brand_id;
     const brandName = data.brand_name;
     const tagline = data.tagline;
-    const mascotRole = data.mascot_identity.role;
-    const mascotName = data.mascot_identity.mascot_name;
-    const mascotCatchphrase = data.catchphrase;
+    const mascotRole = mascotIdentity.role;
+    const mascotName = mascotIdentity.mascot_name;
+    const mascotCatchphrase = mascotIdentity.catchphrase;
     const themeConfig = data.theme_config;
     const avatarConfig = data.avatar_config
 
