@@ -15,7 +15,7 @@ export default async function BrandExperience({ searchParams}) {
         <a href="/?brand=aegis-apex">Brand: aegis-apex</a>
       </div>
 
-      <h1>{config.brand_name ?? config.contract_title ?? config.brand_id}</h1>
+      <h1>{config.brandName ?? config.brandId}</h1>
       <p>{config.tagline}</p>
 
       <pre style={{ background: '#111', color: '#eee', padding: '1rem', overflowX: 'auto' }}>
