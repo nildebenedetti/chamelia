@@ -20,6 +20,7 @@ export function transformForFrontend(data) {
     const mascotCatchphrase = mascotIdentity.catchphrase;
     const themeConfig = data.theme_config;
     const avatarConfig = data.avatar_config
+    const icebreakers = Array.isArray(data.icebreakers) ? data.icebreakers : [];
 
 
     const frontendReadyData = {
@@ -31,6 +32,7 @@ export function transformForFrontend(data) {
         tagline,
         themeConfig,
         avatarConfig,
+        icebreakers,
 
     };
 
