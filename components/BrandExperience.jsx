@@ -1,137 +1,178 @@
-import Link from 'next/link';
-import {
-  getInitialConfigList,
-  getConfigByMode,
-} from '@/lib/services/brandConfigService';
-import { BRAND_LIST } from '@/utils/config';
-import ChatPanel from '@/components/ChatPanel.jsx';
+'use client';
 
-export default async function BrandExperience({ searchParams }) {
-  const params = (await searchParams) ?? {};
-  const brandId =
-    typeof params.brand === 'string' && params.brand.trim() !== ''
-      ? params.brand.trim()
-      : null;
-  const mode = brandId ? 'brand' : 'base';
+import { useEffect, useMemo, useState } from 'react';
+import BrandSwitcher from '@/components/BrandSwitcher';
+import ChatPanel from '@/components/ChatPanel';
+import MascotStage from '@/components/MascotStage';
+import { applyTheme, getMoodOverrides } from '@/utils/theme';
 
-  let initialList = null;
-  let activeConfig = null;
-  let errorMessage = null;
+const BASE_BRAND_ID = 'chamelia-base';
 
-  try {
-    // 1. Carica la lista iniziale delle configurazioni
-    initialList = await getInitialConfigList();
+/**
+ * Client orchestrator for the showcase.
+ *
+ * The page (Server Component) loads the sanitized brand objects and passes
+ * them here. Brand switching, mood changes and theming stay entirely on the
+ * client, so the initial render is immediate and no configuration is fetched
+ * after hydration.
+ */
+export default function BrandExperience({
+  brands = [],
+  initialBrandId = BASE_BRAND_ID,
+  errorMessage = null,
+}) {
+  const safeBrands = useMemo(
+    () =>
+      (Array.isArray(brands) ? brands : []).filter(
+        (brand) => brand && brand.brandId,
+      ),
+    [brands],
+  );
 
-    // 2. Carica la configurazione specifica in base a mode e brandId (searchParams)
-    activeConfig = await getConfigByMode({ mode, brandId });
-  } catch (err) {
-    errorMessage =
-      err instanceof Error
-        ? err.message
-        : 'Errore nel caricamento delle configurazioni';
+  const [activeBrandId, setActiveBrandId] = useState(() => {
+    if (safeBrands.some((brand) => brand.brandId === initialBrandId)) {
+      return initialBrandId;
+    }
+
+    const baseBrand = safeBrands.find(
+      (brand) => brand.brandId === BASE_BRAND_ID,
+    );
+
+    return baseBrand?.brandId ?? safeBrands[0]?.brandId ?? null;
+  });
+
+  const activeBrand = useMemo(
+    () =>
+      safeBrands.find((brand) => brand.brandId === activeBrandId) ??
+      safeBrands[0] ??
+      null,
+    [safeBrands, activeBrandId],
+  );
+
+  if (errorMessage) {
+    return (
+      <main className="app-shell">
+        <div className="app-error" role="alert">
+          <h1 className="h4 mb-2">The stage could not be prepared</h1>
+          <p className="mb-0">{errorMessage}</p>
+        </div>
+      </main>
+    );
   }
 
-  const brands = Array.isArray(BRAND_LIST) ? BRAND_LIST : [];
-  const safeActiveConfig = activeConfig ?? {};
+  if (!activeBrand) {
+    return (
+      <main className="app-shell">
+        <div className="app-error" role="alert">
+          <h1 className="h4 mb-2">No brand configuration found</h1>
+          <p className="mb-0">
+            Add a brand to the database or check the local base configuration.
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  const isBase = activeBrand.brandId === BASE_BRAND_ID;
 
   return (
-    <main style={{ padding: '2rem', fontFamily: 'monospace' }}>
-      {/* Link che aggiornano i searchParams iterando su BRAND_LIST */}
-      <nav
-        style={{
-          marginBottom: '1.5rem',
-          display: 'flex',
-          gap: '1rem',
-          flexWrap: 'wrap',
-        }}
-      >
-        <Link
-          href="/"
-          style={{ fontWeight: !brandId ? 'bold' : 'normal' }}
-        >
-          Base (Chamelia)
-        </Link>
+    <main className="app-shell">
+      <ModeIntro
+        brand={activeBrand}
+        isBase={isBase}
+        onReturnToBase={() => setActiveBrandId(BASE_BRAND_ID)}
+      />
 
-        {brands.map((brandItem, index) => {
-          const isObject = typeof brandItem === 'object' && brandItem !== null;
-          const id = isObject
-            ? brandItem.brand_id ?? brandItem.brandId ?? brandItem.id ?? brandItem.slug
-            : brandItem;
+      <BrandSwitcher
+        brands={safeBrands}
+        activeBrandId={activeBrand.brandId}
+        onSelect={setActiveBrandId}
+      />
 
-          if (!id) return null;
-
-          const label = isObject
-            ? brandItem.brand_name ?? brandItem.brandName ?? brandItem.name ?? id
-            : id;
-
-          const isActive = brandId === id;
-
-          return (
-            <Link
-              key={`${id}-${index}`}
-              href={`/?brand=${encodeURIComponent(id)}`}
-              style={{ fontWeight: isActive ? 'bold' : 'normal' }}
-            >
-              Brand: {label}
-            </Link>
-          );
-        })}
-      </nav>
-
-      {errorMessage ? (
-        <p style={{ color: '#c00' }}>{errorMessage}</p>
-      ) : (
-        <>
-          <ChatPanel
-            key={brandId ?? 'chamelia-base'}
-            slug={brandId}
-            brandName={safeActiveConfig.brandName}
-            mascotName={safeActiveConfig.mascotName}
-            tagline={safeActiveConfig.tagline}
-            icebreakers={safeActiveConfig.icebreakers}
-          />
-
-          {/* Dati restituiti da getConfigByMode per la selezione corrente */}
-          <section style={{ marginBottom: '2rem' }}>
-            <h2>
-              Configurazione attiva (mode: {mode}
-              {brandId ? `, brand: ${brandId}` : ''})
-            </h2>
-            <h3>
-              {safeActiveConfig.brandName ??
-                safeActiveConfig.brandId ??
-                'Configurazione attiva'}
-            </h3>
-            {safeActiveConfig.tagline && <p>{safeActiveConfig.tagline}</p>}
-
-            <pre
-              style={{
-                background: '#111',
-                color: '#eee',
-                padding: '1rem',
-                overflowX: 'auto',
-              }}
-            >
-              {JSON.stringify(safeActiveConfig, null, 2)}
-            </pre>
-          </section>
-
-          {/* Dati restituiti da getInitialConfigList */}
-          <section>
-            <h2>Lista configurazioni iniziale (getInitialConfigList)</h2>
-            <pre
-              style={{
-                background: '#1a1a1a',
-                color: '#9ee493',
-                padding: '1rem',
-                overflowX: 'auto',
-              }}
-            >
-              {JSON.stringify(initialList, null, 2)}
-            </pre>
-          </section>
-        </>
-      )}
+      {/* Keying the scene remounts mood + chat state when the brand changes. */}
+      <BrandScene
+        key={activeBrand.brandId}
+        brand={activeBrand}
+        mode={isBase ? 'base' : 'brand'}
+      />
     </main>
+  );
+}
+
+function ModeIntro({ brand, isBase, onReturnToBase }) {
+  if (isBase) {
+    return (
+      <header className="intro-banner">
+        <div className="intro-banner__copy">
+          <span className="mode-pill">
+            <span aria-hidden="true">✿</span> Chamelia · Base mode
+          </span>
+          <h1 className="intro-banner__title">A brand page that talks back.</h1>
+          <p className="intro-banner__lead">
+            Chamelia is a brand concierge who wears a company&apos;s story like a
+            second skin. Ask her about the platform, or pick a brand treatment
+            below and watch her palette, voice and mascot transform in real
+            time.
+          </p>
+        </div>
+        <span className="intro-banner__mark" aria-hidden="true">
+          ✿
+        </span>
+      </header>
+    );
+  }
+
+  return (
+    <header className="brand-banner">
+      <div className="brand-banner__copy">
+        <span className="mode-pill mode-pill--brand">
+          Brand treatment active
+        </span>
+        <p className="brand-banner__title">{brand.brandName}</p>
+        <p className="brand-banner__lead">
+          Now speaking with {brand.mascotName}
+          {brand.mascotRole ? ` — ${brand.mascotRole}` : ''}.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        className="btn btn-brand-outline btn-sm"
+        onClick={onReturnToBase}
+      >
+        ← Return to Chamelia
+      </button>
+    </header>
+  );
+}
+
+function BrandScene({ brand, mode }) {
+  const [mood, setMood] = useState(brand.defaultMood ?? 'neutral');
+
+  const moodOverrides = useMemo(
+    () => getMoodOverrides(brand.themeConfig, mood),
+    [brand.themeConfig, mood],
+  );
+
+  useEffect(() => {
+    applyTheme(brand.themeConfig, moodOverrides, {
+      brandId: brand.brandId,
+      mood,
+      mode,
+    });
+  }, [brand.themeConfig, brand.brandId, mode, mood, moodOverrides]);
+
+  return (
+    <div className="brand-scene">
+      <MascotStage brand={brand} mood={mood} />
+
+      <ChatPanel
+        slug={brand.brandId}
+        brandName={brand.brandName}
+        mascotName={brand.mascotName}
+        icebreakers={brand.icebreakers}
+        onMoodChange={setMood}
+      />
+    </div>
   );
 }

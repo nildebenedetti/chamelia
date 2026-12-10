@@ -21,6 +21,7 @@ export function transformForFrontend(data) {
     const themeConfig = data.theme_config;
     const avatarConfig = data.avatar_config
     const icebreakers = Array.isArray(data.icebreakers) ? data.icebreakers : [];
+    const defaultMood = mascotIdentity.ui_prompts?.default_mood ?? 'neutral';
 
 
     const frontendReadyData = {
@@ -33,6 +34,7 @@ export function transformForFrontend(data) {
         themeConfig,
         avatarConfig,
         icebreakers,
+        defaultMood,
 
     };
 

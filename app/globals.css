@@ -1,19 +1,860 @@
-
+/* --------------------------------------------------------------------------
+   Chamelia theme defaults
+   These mirror config/chamelia-base.json so the server-rendered first paint
+   already matches the base persona. The client theme engine overwrites them
+   on document.documentElement whenever the brand or mood changes.
+   -------------------------------------------------------------------------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --chamelia-bg-app: #121317;
+  --chamelia-bg-surface: #1b1d24;
+  --chamelia-bg-raised: #20222d;
+  --chamelia-text-primary: #f8fafc;
+  --chamelia-text-muted: #9aa1b2;
+  --chamelia-accent-primary: #c4b5fd;
+  --chamelia-accent-strong: #a18fd8;
+  --chamelia-accent-soft: rgba(196, 181, 253, 0.16);
+  --chamelia-accent-contrast: #0b1020;
+  --chamelia-accent-rgb: 196, 181, 253;
+  --chamelia-accent-glow: rgba(196, 181, 253, 0.16);
+  --chamelia-accent-line: rgba(196, 181, 253, 0.45);
+  --chamelia-camellia-flower: #f9a8d4;
+  --chamelia-flower-rgb: 249, 168, 212;
+  --chamelia-flower-glow: rgba(249, 168, 212, 0.12);
+  --chamelia-border-subtle: #2b2f3a;
+  --chamelia-border-soft: rgba(43, 47, 58, 0.6);
+  --chamelia-font-body: Inter, sans-serif;
+  --chamelia-font-display: "Plus Jakarta Sans", sans-serif;
+  --chamelia-font-mono: "JetBrains Mono", monospace;
+  --chamelia-radius-sm: 0.5rem;
+  --chamelia-radius-md: 0.85rem;
+  --chamelia-radius-lg: 1.25rem;
+  --chamelia-radius-pill: 999px;
+  --chamelia-shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.16);
+  --chamelia-shadow-md: 0 18px 45px rgba(0, 0, 0, 0.22);
+  --chamelia-shadow-lg: 0 28px 80px rgba(0, 0, 0, 0.28);
+
+  --bs-body-bg: var(--chamelia-bg-app);
+  --bs-body-color: var(--chamelia-text-primary);
+  --bs-emphasis-color: var(--chamelia-text-primary);
+  --bs-heading-color: var(--chamelia-text-primary);
+  --bs-secondary-color: var(--chamelia-text-muted);
+  --bs-tertiary-color: var(--chamelia-text-muted);
+  --bs-secondary-bg: var(--chamelia-bg-surface);
+  --bs-tertiary-bg: var(--chamelia-bg-surface);
+  --bs-card-bg: var(--chamelia-bg-surface);
+  --bs-border-color: var(--chamelia-border-subtle);
+  --bs-border-radius: var(--chamelia-radius-md);
+  --bs-border-radius-sm: var(--chamelia-radius-sm);
+  --bs-border-radius-lg: var(--chamelia-radius-lg);
+  --bs-border-radius-pill: var(--chamelia-radius-pill);
+  --bs-box-shadow: var(--chamelia-shadow-md);
+  --bs-box-shadow-sm: var(--chamelia-shadow-sm);
+  --bs-box-shadow-lg: var(--chamelia-shadow-lg);
+  --bs-primary: var(--chamelia-accent-primary);
+  --bs-primary-rgb: 196, 181, 253;
+  --bs-primary-bg-subtle: rgba(196, 181, 253, 0.16);
+  --bs-primary-border-subtle: rgba(196, 181, 253, 0.32);
+  --bs-link-color: var(--chamelia-accent-primary);
+  --bs-link-hover-color: var(--chamelia-accent-strong);
+  --bs-body-font-family: var(--chamelia-font-body);
+  --bs-focus-ring-color: rgba(196, 181, 253, 0.35);
 }
 
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  min-height: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--chamelia-bg-app);
+  background-image:
+    radial-gradient(
+      ellipse 950px 560px at 92% -8%,
+      var(--chamelia-accent-glow),
+      transparent 64%
+    ),
+    radial-gradient(
+      ellipse 760px 520px at -10% 12%,
+      var(--chamelia-flower-glow),
+      transparent 62%
+    );
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  color: var(--chamelia-text-primary);
+  font-family: var(--chamelia-font-body);
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background-color 420ms ease,
+    color 300ms ease;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1030;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--chamelia-accent-primary),
+    transparent
+  );
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+::selection {
+  background: var(--chamelia-accent-soft);
+  color: var(--chamelia-text-primary);
+}
+
+/* --------------------------------------------------------------------------
+   Layout shell
+   -------------------------------------------------------------------------- */
+.app-shell {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 3.25rem) clamp(1rem, 4vw, 2rem) 4rem;
+}
+
+.app-error {
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--chamelia-border-subtle);
+  border-left: 4px solid #f87171;
+  border-radius: var(--chamelia-radius-md);
+  background: var(--chamelia-bg-surface);
+}
+
+/* --------------------------------------------------------------------------
+   Mode intro / brand banner
+   -------------------------------------------------------------------------- */
+.intro-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-bottom: 1.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--chamelia-border-subtle);
+}
+
+.intro-banner__copy {
+  max-width: 760px;
+}
+
+.intro-banner__title {
+  margin: 0.7rem 0 0;
+  font-family: var(--chamelia-font-display);
+  font-size: clamp(2rem, 4.2vw, 3.1rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.intro-banner__lead {
+  max-width: 62ch;
+  margin: 0.8rem 0 0;
+  color: var(--chamelia-text-muted);
+  font-size: clamp(0.98rem, 1.3vw, 1.08rem);
+  line-height: 1.65;
+}
+
+.intro-banner__mark {
+  flex: none;
+  color: var(--chamelia-camellia-flower);
+  font-family: var(--chamelia-font-display);
+  font-size: clamp(3.5rem, 8vw, 6rem);
+  line-height: 1;
+  opacity: 0.8;
+  text-shadow: 0 0 48px var(--chamelia-flower-glow);
+  user-select: none;
+}
+
+.mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.7rem;
+  border: 1px solid var(--chamelia-accent-line);
+  border-radius: var(--chamelia-radius-pill);
+  background: var(--chamelia-accent-soft);
+  color: var(--chamelia-accent-primary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.mode-pill--brand {
+  border-color: var(--chamelia-accent-primary);
+  background: var(--chamelia-accent-primary);
+  color: var(--chamelia-accent-contrast);
+}
+
+.brand-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--chamelia-accent-line);
+  border-radius: var(--chamelia-radius-lg);
+  background: linear-gradient(
+    120deg,
+    var(--chamelia-accent-soft),
+    transparent 65%
+  );
+}
+
+.brand-banner__copy {
+  min-width: 0;
+}
+
+.brand-banner__title {
+  margin: 0.6rem 0 0;
+  font-family: var(--chamelia-font-display);
+  font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.brand-banner__lead {
+  margin: 0.25rem 0 0;
+  color: var(--chamelia-text-muted);
+  font-size: 0.85rem;
+}
+
+/* --------------------------------------------------------------------------
+   Brand switcher
+   -------------------------------------------------------------------------- */
+.brand-switcher {
+  margin-bottom: clamp(1.5rem, 3vw, 2.15rem);
+}
+
+.brand-switcher__heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.brand-switcher__eyebrow {
+  margin: 0 0 0.2rem;
+  color: var(--chamelia-accent-primary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.brand-switcher__title {
+  margin: 0;
+  font-family: var(--chamelia-font-display);
+  font-size: clamp(1.2rem, 2vw, 1.45rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.brand-switcher__mode {
+  flex: none;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--chamelia-border-subtle);
+  border-radius: var(--chamelia-radius-pill);
+  color: var(--chamelia-text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.brand-switcher__mode--brand {
+  border-color: var(--chamelia-accent-line);
+  background: var(--chamelia-accent-soft);
+  color: var(--chamelia-accent-primary);
+}
+
+.brand-switcher__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.75rem;
+}
+
+.brand-option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-height: 142px;
+  padding: 1rem 1.05rem;
+  border: 1px solid var(--chamelia-border-subtle);
+  border-radius: var(--chamelia-radius-md);
+  background: var(--chamelia-bg-surface);
+  box-shadow: var(--chamelia-shadow-sm);
+  color: var(--chamelia-text-primary);
+  font-family: var(--chamelia-font-body);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    transform 220ms ease;
+}
+
+.brand-option:hover:not(:disabled) {
+  border-color: var(--chamelia-accent-primary);
+  box-shadow: var(--chamelia-shadow-md);
+  transform: translateY(-3px);
+}
+
+.brand-option:disabled,
+.icebreaker:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.brand-option:focus-visible {
+  outline: 0;
+  border-color: var(--chamelia-accent-primary);
+  box-shadow: 0 0 0 0.2rem var(--bs-focus-ring-color);
+}
+
+.brand-option--active {
+  border-color: var(--chamelia-accent-primary);
+  background: linear-gradient(
+    145deg,
+    var(--chamelia-accent-soft),
+    var(--chamelia-bg-surface) 78%
+  );
+  box-shadow:
+    inset 0 0 0 1px var(--chamelia-accent-primary),
+    var(--chamelia-shadow-md);
+}
+
+.brand-option__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.brand-option__meta {
+  color: var(--chamelia-accent-primary);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.brand-option__swatches {
+  display: inline-flex;
+  gap: 0.22rem;
+}
+
+.brand-option__swatches span {
+  display: block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+}
+
+.brand-option__name {
+  font-family: var(--chamelia-font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.brand-option__mascot {
+  color: var(--chamelia-text-muted);
+  font-size: 0.8rem;
+}
+
+.brand-option__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: auto;
+  padding-top: 0.7rem;
+  color: var(--chamelia-accent-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.brand-option--active .brand-option__cta {
+  color: var(--chamelia-text-primary);
+}
+
+/* --------------------------------------------------------------------------
+   Hero split: mascot + conversation
+   -------------------------------------------------------------------------- */
+.brand-scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+@media (min-width: 992px) {
+  .brand-scene {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Mascot stage
+   -------------------------------------------------------------------------- */
+.mascot-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.35rem;
+  height: 100%;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  overflow: hidden;
+  border: 1px solid var(--chamelia-border-subtle);
+  border-radius: var(--chamelia-radius-lg);
+  background:
+    radial-gradient(
+      circle at 50% 0%,
+      var(--chamelia-accent-glow),
+      transparent 58%
+    ),
+    var(--chamelia-bg-surface);
+  box-shadow: var(--chamelia-shadow-lg);
+  text-align: center;
+  transition:
+    background-color 420ms ease,
+    border-color 420ms ease,
+    box-shadow 420ms ease;
+}
+
+.mascot-stage::before {
+  content: "✿";
+  position: absolute;
+  top: 0.35rem;
+  right: 1.1rem;
+  color: var(--chamelia-camellia-flower);
+  font-family: var(--chamelia-font-display);
+  font-size: 4.5rem;
+  line-height: 1;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+:root[data-mode="brand"] .mascot-stage {
+  border-color: var(--chamelia-accent-line);
+  box-shadow: 0 30px 90px var(--chamelia-accent-glow);
+}
+
+.mascot-stage__portrait {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+}
+
+.mascot-stage__image {
+  width: min(235px, 68vw);
+  height: auto;
+  border: 2px solid var(--chamelia-accent-primary);
+  border-radius: var(--chamelia-radius-lg);
+  box-shadow:
+    0 0 0 6px var(--chamelia-accent-soft),
+    var(--chamelia-shadow-md);
+  object-fit: cover;
+  transition:
+    border-color 320ms ease,
+    box-shadow 320ms ease;
+}
+
+.mascot-stage__ascii {
+  max-width: 100%;
+  margin: 0;
+  padding: 0.9rem 1.15rem;
+  overflow-x: auto;
+  border: 1px solid var(--chamelia-border-subtle);
+  border-radius: var(--chamelia-radius-md);
+  background: var(--chamelia-bg-app);
+  box-shadow: inset 0 0 28px var(--chamelia-accent-soft);
+  color: var(--chamelia-camellia-flower);
+  font-family: var(--chamelia-font-mono);
+  font-size: clamp(0.82rem, 1.5vw, 1.02rem);
+  line-height: 1.25;
+  white-space: pre;
+  animation: mood-fade 320ms ease both;
+}
+
+.mascot-stage__body {
+  width: 100%;
+}
+
+.mascot-stage__badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.mood-badge,
+.mode-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.65rem;
+  border: 1px solid var(--chamelia-border-subtle);
+  border-radius: var(--chamelia-radius-pill);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.mood-badge {
+  border-color: var(--chamelia-accent-primary);
+  background: var(--chamelia-accent-soft);
+  color: var(--chamelia-accent-primary);
+  font-family: var(--chamelia-font-mono);
+  animation: mood-fade 320ms ease both;
+}
+
+.mood-badge--proud,
+.mood-badge--wink {
+  color: var(--chamelia-camellia-flower);
+}
+
+.mood-badge--curious {
+  color: var(--chamelia-text-primary);
+}
+
+.mood-badge--grumpy {
+  border-color: #f87171;
+  background: rgba(248, 113, 113, 0.12);
+  color: #fca5a5;
+}
+
+.mode-badge {
+  color: var(--chamelia-text-muted);
+  text-transform: none;
+}
+
+.mascot-stage__brand {
+  margin: 0 0 0.35rem;
+  color: var(--chamelia-accent-primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.mascot-stage__name {
+  margin: 0;
+  font-family: var(--chamelia-font-display);
+  font-size: clamp(2.35rem, 5vw, 3.25rem);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.mascot-stage__role {
+  margin: 0.65rem 0 0;
+  color: var(--chamelia-text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mascot-stage__tagline {
+  max-width: 46ch;
+  margin: 1rem auto 0;
+  color: var(--chamelia-text-primary);
+  font-size: 0.96rem;
+  line-height: 1.65;
+  opacity: 0.92;
+}
+
+@keyframes mood-fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Chat panel
+   -------------------------------------------------------------------------- */
+.chat-panel {
+  height: 100%;
+  border: 1px solid var(--chamelia-border-subtle);
+  border-radius: var(--chamelia-radius-lg);
+  background: var(--chamelia-bg-surface);
+  box-shadow: var(--chamelia-shadow-md);
+  overflow: hidden;
+  transition:
+    background-color 420ms ease,
+    border-color 420ms ease,
+    box-shadow 420ms ease;
+}
+
+:root[data-mode="brand"] .chat-panel {
+  border-color: var(--chamelia-accent-line);
+}
+
+.chat-panel .card-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: clamp(1.1rem, 2.5vw, 1.6rem);
+}
+
+.chat-panel__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.chat-panel__title {
+  margin: 0;
+  font-family: var(--chamelia-font-display);
+  font-size: clamp(1.2rem, 2.2vw, 1.4rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.chat-panel__tagline {
+  margin: 0.3rem 0 0;
+  color: var(--chamelia-text-muted);
+  font-size: 0.84rem;
+}
+
+.chat-panel__hint {
+  flex: none;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--chamelia-border-subtle);
+  border-radius: var(--chamelia-radius-pill);
+  color: var(--chamelia-text-muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.chat-log {
+  flex: 1;
+  min-height: 10.5rem;
+  max-height: 24rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  overflow-y: auto;
+  border: 1px solid var(--chamelia-border-subtle);
+  border-radius: var(--chamelia-radius-md);
+  background: var(--chamelia-bg-app);
+  transition: background-color 420ms ease;
+}
+
+.chat-message {
+  margin-bottom: 0.75rem;
+}
+
+.chat-message:last-child {
+  margin-bottom: 0;
+}
+
+.chat-message--user {
+  text-align: right;
+}
+
+.chat-message--assistant {
+  text-align: left;
+}
+
+.chat-bubble {
+  display: inline-block;
+  max-width: 85%;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid transparent;
+  border-radius: var(--chamelia-radius-md);
+  font-size: 0.94rem;
+  line-height: 1.5;
+  text-align: left;
+  white-space: pre-wrap;
+}
+
+.chat-bubble--user {
+  border-color: var(--bs-primary-border-subtle, var(--chamelia-border-subtle));
+  border-bottom-right-radius: 0.25rem;
+  background: var(--bs-primary-bg-subtle, var(--chamelia-accent-soft));
+}
+
+.chat-bubble--assistant {
+  border-color: var(--chamelia-border-subtle);
+  border-bottom-left-radius: 0.25rem;
+  background: var(--chamelia-bg-raised);
+}
+
+.chat-panel__icebreakers {
+  margin-bottom: 1rem;
+}
+
+.chat-panel__label {
+  margin: 0 0 0.5rem;
+  color: var(--chamelia-text-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.icebreakers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.icebreaker {
+  padding: 0.42rem 0.8rem;
+  border: 1px solid var(--chamelia-border-subtle);
+  border-radius: var(--chamelia-radius-pill);
+  background: transparent;
+  color: var(--chamelia-text-primary);
+  font-family: var(--chamelia-font-body);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    transform 200ms ease;
+}
+
+.icebreaker:hover:not(:disabled) {
+  border-color: var(--chamelia-accent-primary);
+  background: var(--chamelia-accent-soft);
+  transform: translateY(-1px);
+}
+
+.icebreaker:focus-visible {
+  outline: 0;
+  border-color: var(--chamelia-accent-primary);
+  box-shadow: 0 0 0 0.2rem var(--bs-focus-ring-color);
+}
+
+.chat-panel__form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.chat-panel__form .form-control {
+  border-radius: var(--chamelia-radius-md);
+}
+
+.chat-panel__form .btn {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Themed Bootstrap buttons
+   -------------------------------------------------------------------------- */
+.btn-brand,
+.btn-brand-outline {
+  --bs-btn-font-weight: 600;
+  --bs-btn-border-radius: var(--chamelia-radius-pill);
+  --bs-btn-focus-shadow-rgb: var(--chamelia-accent-rgb, 196, 181, 253);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    transform 200ms ease;
+}
+
+.btn-brand {
+  --bs-btn-color: var(--chamelia-accent-contrast);
+  --bs-btn-bg: var(--chamelia-accent-primary);
+  --bs-btn-border-color: var(--chamelia-accent-primary);
+  --bs-btn-hover-color: var(--chamelia-accent-contrast);
+  --bs-btn-hover-bg: var(--chamelia-accent-strong);
+  --bs-btn-hover-border-color: var(--chamelia-accent-strong);
+  --bs-btn-active-color: var(--chamelia-accent-contrast);
+  --bs-btn-active-bg: var(--chamelia-accent-strong);
+  --bs-btn-active-border-color: var(--chamelia-accent-strong);
+  --bs-btn-disabled-color: var(--chamelia-accent-contrast);
+  --bs-btn-disabled-bg: var(--chamelia-accent-primary);
+  --bs-btn-disabled-border-color: var(--chamelia-accent-primary);
+}
+
+.btn-brand-outline {
+  --bs-btn-color: var(--chamelia-accent-primary);
+  --bs-btn-border-color: var(--chamelia-accent-primary);
+  --bs-btn-hover-color: var(--chamelia-accent-contrast);
+  --bs-btn-hover-bg: var(--chamelia-accent-primary);
+  --bs-btn-hover-border-color: var(--chamelia-accent-primary);
+  --bs-btn-active-color: var(--chamelia-accent-contrast);
+  --bs-btn-active-bg: var(--chamelia-accent-strong);
+  --bs-btn-active-border-color: var(--chamelia-accent-strong);
+}
+
+.btn-brand:focus-visible,
+.btn-brand-outline:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 0.2rem var(--bs-focus-ring-color);
+}
+
+.form-control {
+  border-radius: var(--chamelia-radius-md);
+}
+
+.form-control:focus {
+  border-color: var(--chamelia-accent-primary);
+  box-shadow: 0 0 0 0.2rem var(--bs-focus-ring-color);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+@media (max-width: 991.98px) {
+  .mascot-stage {
+    max-width: 640px;
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .intro-banner__mark {
+    display: none;
+  }
+
+  .brand-banner {
+    flex-wrap: wrap;
+  }
+
+  .brand-switcher__heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .chat-panel__form {
+    flex-wrap: wrap;
+  }
+
+  .chat-panel__form .form-control {
+    flex: 1 1 100%;
+  }
+
+  .chat-panel__form .btn {
+    flex: 1 1 auto;
+  }
 }

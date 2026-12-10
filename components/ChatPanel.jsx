@@ -19,8 +19,8 @@ export default function ChatPanel({
   slug = null,
   brandName = 'Chamelia',
   mascotName = 'Chamelia',
-  tagline = '',
   icebreakers = [],
+  onMoodChange,
 }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
@@ -71,6 +71,14 @@ export default function ChatPanel({
         throw new Error(data?.error ?? FALLBACK_ERROR);
       }
 
+      if (typeof data?.reply !== 'string' || data.reply.trim() === '') {
+        throw new Error(FALLBACK_ERROR);
+      }
+
+      if (typeof data.mood === 'string') {
+        onMoodChange?.(data.mood);
+      }
+
       setMessages([
         ...nextMessages,
         { role: 'assistant', content: data.reply },
@@ -88,32 +96,47 @@ export default function ChatPanel({
   }
 
   return (
-    <section className="card" style={{ marginBottom: '2rem' }}>
+    <section className="chat-panel card">
       <div className="card-body">
-        <h2 className="card-title h4">
-          {mascotName}
-          {brandName && brandName !== mascotName ? ` · ${brandName}` : ''}
-        </h2>
-        {tagline && <p className="text-body-secondary">{tagline}</p>}
+        <div className="chat-panel__header">
+          <div>
+            <h2 className="chat-panel__title">Speak with {mascotName}</h2>
+            <p className="chat-panel__tagline">
+              {brandName} · live conversation
+            </p>
+          </div>
+          <span className="chat-panel__hint">Live scene</span>
+        </div>
+
+        {suggestions.length > 0 && (
+          <div className="chat-panel__icebreakers">
+            <p className="chat-panel__label">Start with an icebreaker</p>
+            <div className="icebreakers">
+              {suggestions.map((suggestion, index) => (
+                <button
+                  key={`${suggestion}-${index}`}
+                  type="button"
+                  className="icebreaker"
+                  onClick={() => sendMessage(suggestion)}
+                  disabled={isSending}
+                >
+                  {suggestion}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div
           ref={listRef}
+          className="chat-log"
           role="log"
           aria-live="polite"
           aria-label="Chat history"
-          style={{
-            maxHeight: '24rem',
-            minHeight: '8rem',
-            overflowY: 'auto',
-            border: '1px solid var(--bs-border-color)',
-            borderRadius: '0.5rem',
-            padding: '1rem',
-            marginBottom: '1rem',
-          }}
         >
           {messages.length === 0 && !error && (
             <p className="text-body-secondary mb-0">
-              Start the scene with a question, or pick an icebreaker below.
+              Ask anything, or tap an icebreaker above to begin.
             </p>
           )}
 
@@ -123,26 +146,17 @@ export default function ChatPanel({
             return (
               <div
                 key={`${message.role}-${index}`}
-                style={{
-                  marginBottom: '0.75rem',
-                  textAlign: isUser ? 'right' : 'left',
-                }}
+                className={`chat-message ${
+                  isUser ? 'chat-message--user' : 'chat-message--assistant'
+                }`}
               >
                 <div className="small text-body-secondary">
                   {isUser ? 'You' : mascotName}
                 </div>
                 <div
-                  style={{
-                    display: 'inline-block',
-                    maxWidth: '85%',
-                    whiteSpace: 'pre-wrap',
-                    textAlign: 'left',
-                    padding: '0.5rem 0.75rem',
-                    borderRadius: '0.5rem',
-                    background: isUser
-                      ? 'var(--bs-primary-bg-subtle)'
-                      : 'var(--bs-secondary-bg)',
-                  }}
+                  className={`chat-bubble ${
+                    isUser ? 'chat-bubble--user' : 'chat-bubble--assistant'
+                  }`}
                 >
                   {message.content}
                 </div>
@@ -163,23 +177,7 @@ export default function ChatPanel({
           </div>
         )}
 
-        {suggestions.length > 0 && (
-          <div className="d-flex flex-wrap gap-2 mb-3">
-            {suggestions.map((suggestion) => (
-              <button
-                key={suggestion}
-                type="button"
-                className="btn btn-outline-secondary btn-sm"
-                onClick={() => sendMessage(suggestion)}
-                disabled={isSending}
-              >
-                {suggestion}
-              </button>
-            ))}
-          </div>
-        )}
-
-        <form className="d-flex gap-2" onSubmit={handleSubmit}>
+        <form className="chat-panel__form" onSubmit={handleSubmit}>
           <label className="visually-hidden" htmlFor="chat-input">
             Message {mascotName}
           </label>
@@ -194,7 +192,7 @@ export default function ChatPanel({
           />
           <button
             type="submit"
-            className="btn btn-dark"
+            className="btn btn-brand"
             disabled={isSending || input.trim() === ''}
           >
             {isSending ? 'Sending…' : 'Send'}
