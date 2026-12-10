@@ -4,7 +4,7 @@ import {
   getConfigByMode,
 } from '@/lib/services/brandConfigService';
 import { BRAND_LIST } from '@/utils/config';
-import { cacheTag } from 'next/cache';
+import ChatPanel from '@/components/ChatPanel.jsx';
 
 export default async function BrandExperience({ searchParams }) {
   const params = (await searchParams) ?? {};
@@ -82,6 +82,15 @@ export default async function BrandExperience({ searchParams }) {
         <p style={{ color: '#c00' }}>{errorMessage}</p>
       ) : (
         <>
+          <ChatPanel
+            key={brandId ?? 'chamelia-base'}
+            slug={brandId}
+            brandName={safeActiveConfig.brandName}
+            mascotName={safeActiveConfig.mascotName}
+            tagline={safeActiveConfig.tagline}
+            icebreakers={safeActiveConfig.icebreakers}
+          />
+
           {/* Dati restituiti da getConfigByMode per la selezione corrente */}
           <section style={{ marginBottom: '2rem' }}>
             <h2>
