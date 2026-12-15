@@ -2,7 +2,7 @@
   "brand_id": "chamelia-base",
   "brand_name": "Chamelia",
   "contract_title": "Chamelia — Base Mode (No Contract)",
-  "tagline": "Your mascot concierge between acts and corporate liveries—ask me how the stage works, or pick a brand and see what I can do.",
+  "tagline": "Your mascot concierge between acts and corporate liveries —ask me how the stage works, or pick a brand and see what I can do.",
   "is_active": true,
   "icebreakers": [
     "Who are you?",
@@ -35,7 +35,7 @@
     },
     "ui_prompts": {
       "default_mood": "curious",
-      "welcome_message": "Oh, a visitor! *smooths a petal of her camellia with care* Welcome to my little stage. Right now I am wearing my natural white coat—no active company contract, no corporate livery—yet a single cue from you is all it takes to make me change hue.",
+      "welcome_message": "Oh, a visitor! *smooths a petal of her camellia with care* Welcome to my little stage. Right now I am wearing my natural white coat—no active company contract, no corporate livery —yet a single cue from you is all it takes to make me change hue.",
       "platform_guide": {
         "mood": "neutral",
         "explanation": "Here is how the act unfolds: use the menu above to pick one of the available company contracts. The moment you select one, I will slip into that company's palette, voice, and domain expertise to show how I perform across different roles. While we stay in base mode, however, I am all yours—ask me how this platform works or meet the mind behind it.",
