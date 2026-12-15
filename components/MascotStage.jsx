@@ -1,22 +1,13 @@
-'use client';
+"use client";
 
-import Image from 'next/image';
-import { useId, useMemo, useState } from 'react';
-import { getAsciiAvatar, getMascotAvatarSrc } from '@/utils/avatar';
-
-const MOOD_LABELS = {
-  neutral: 'Composed',
-  proud: 'Proud',
-  wink: 'Playful',
-  grumpy: 'Boundary set',
-  curious: 'Curious',
-};
+import Image from "next/image";
+import { useId, useMemo, useState } from "react";
+import { getMascotAvatarSrc } from "@/utils/avatar";
 
 /**
- * Shows the active mascot: image avatar, mood-specific ASCII expression,
- * name, role and tagline. It re-renders whenever the parent updates `mood`.
+ * Shows the active mascot: image avatar, name, role and tagline.
  */
-export default function MascotStage({ brand, mood = 'neutral' }) {
+export default function MascotStage({ brand }) {
   const nameId = useId();
   const [imageFailed, setImageFailed] = useState(false);
 
@@ -25,23 +16,21 @@ export default function MascotStage({ brand, mood = 'neutral' }) {
     [brand?.mascotName],
   );
 
-  const asciiAvatar = useMemo(
-    () => getAsciiAvatar(brand?.avatarConfig, mood),
-    [brand?.avatarConfig, mood],
-  );
-
   if (!brand) return null;
 
-  const isBase = !brand.brandId || brand.brandId === 'chamelia-base';
-  const moodLabel = MOOD_LABELS[mood] ?? mood;
+  const tagline = brand.mascotCatchphrase ?? brand.tagline;
 
   return (
     <section className="mascot-stage" aria-labelledby={nameId}>
+      <h2 id={nameId} className="mascot-stage__name">
+        {brand.mascotName ?? "Mascot"}
+      </h2>
+
       <div className="mascot-stage__portrait">
         {avatarSrc && !imageFailed ? (
           <Image
             src={avatarSrc}
-            alt={`${brand.mascotName ?? 'Mascot'} avatar`}
+            alt={`${brand.mascotName ?? "Mascot"} avatar`}
             width={260}
             height={271}
             className="mascot-stage__image"
@@ -49,49 +38,20 @@ export default function MascotStage({ brand, mood = 'neutral' }) {
             priority
           />
         ) : null}
-
-        {asciiAvatar ? (
-          <pre
-            key={mood}
-            className="mascot-stage__ascii"
-            aria-label={`${brand.mascotName ?? 'Mascot'} ${mood} ASCII avatar`}
-          >
-            {asciiAvatar}
-          </pre>
-        ) : null}
       </div>
 
-      <div className="mascot-stage__body">
-        <div className="mascot-stage__badges">
-          <span
-            key={mood}
-            className={`mood-badge mood-badge--${mood}`}
-            aria-live="polite"
-            aria-label={`Mood: ${mood}. ${moodLabel}`}
-          >
-            [{mood}]
-          </span>
-          <span className="mode-badge">
-            {isBase ? 'Base mode' : 'Contract active'}
-          </span>
-        </div>
+      {brand.mascotRole ? (
+        <p className="mascot-stage__role">{brand.mascotRole}</p>
+      ) : null}
 
-        <p className="mascot-stage__brand">
-          {brand.brandName ?? brand.brandId}
-        </p>
+      <p className="mascot-stage__brand">
+        At{" "}
+        {brand.brandName === "Chamelia"
+          ? "Chamelia Mascot Concierge Services"
+          : (brand.brandName ?? brand.brandId)}
+      </p>
 
-        <h2 id={nameId} className="mascot-stage__name">
-          {brand.mascotName ?? 'Mascot'}
-        </h2>
-
-        {brand.mascotRole ? (
-          <p className="mascot-stage__role">{brand.mascotRole}</p>
-        ) : null}
-
-        {brand.tagline ? (
-          <p className="mascot-stage__tagline">{brand.tagline}</p>
-        ) : null}
-      </div>
+      {tagline ? <p className="mascot-stage__tagline">{tagline}</p> : null}
     </section>
   );
 }

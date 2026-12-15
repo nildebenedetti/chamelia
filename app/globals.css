@@ -474,7 +474,7 @@ body::before {
 }
 
 .mascot-stage__ascii {
-  max-width: 100%;
+  max-width: 30%;
   margin: 0;
   padding: 0.9rem 1.15rem;
   overflow-x: auto;
@@ -497,9 +497,10 @@ body::before {
 .mascot-stage__badges {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: start;
   gap: 0.5rem;
   margin-bottom: 0.85rem;
+  margin-top: 0.7rem;
 }
 
 .mood-badge,
@@ -507,7 +508,7 @@ body::before {
   display: inline-flex;
   align-items: center;
   padding: 0.28rem 0.65rem;
-  border: 1px solid var(--chamelia-border-subtle);
+  border: none;
   border-radius: var(--chamelia-radius-pill);
   font-size: 0.7rem;
   font-weight: 700;
@@ -576,6 +577,7 @@ body::before {
   font-size: 0.96rem;
   line-height: 1.65;
   opacity: 0.92;
+  font-style: italic;
 }
 
 @keyframes mood-fade {

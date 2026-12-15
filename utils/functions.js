@@ -14,10 +14,10 @@ export function transformForFrontend(data) {
 
     const brandId = data.brand_id;
     const brandName = data.brand_name;
-    const tagline = data.tagline;
+    const tagline = data.tagline ?? data.catchphrase;
     const mascotRole = mascotIdentity.role;
     const mascotName = mascotIdentity.mascot_name;
-    const mascotCatchphrase = mascotIdentity.catchphrase;
+    const mascotCatchphrase = mascotIdentity.catchphrase ?? data.catchphrase;
     const themeConfig = data.theme_config;
     const avatarConfig = data.avatar_config
     const icebreakers = Array.isArray(data.icebreakers) ? data.icebreakers : [];

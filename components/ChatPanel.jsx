@@ -1,8 +1,17 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { getAsciiAvatar } from '@/utils/avatar';
 
 const FALLBACK_ERROR = 'The stage could not be prepared. Please try again.';
+
+const MOOD_LABELS = {
+  neutral: 'Composed',
+  proud: 'Proud',
+  wink: 'Playful',
+  grumpy: 'Boundary set',
+  curious: 'Curious',
+};
 
 function toHistory(messages) {
   return messages
@@ -20,6 +29,8 @@ export default function ChatPanel({
   brandName = 'Chamelia',
   mascotName = 'Chamelia',
   icebreakers = [],
+  avatarConfig = null,
+  mood = 'neutral',
   onMoodChange,
 }) {
   const [messages, setMessages] = useState([]);
@@ -27,6 +38,12 @@ export default function ChatPanel({
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState(null);
   const listRef = useRef(null);
+  const moodLabel = MOOD_LABELS[mood] ?? mood;
+
+  const asciiAvatar = useMemo(
+    () => getAsciiAvatar(avatarConfig, mood),
+    [avatarConfig, mood],
+  );
 
   // Memoized so re-renders (typing, pending state, errors) do not rebuild the
   // history array that is resent to the API on every turn.
@@ -105,7 +122,27 @@ export default function ChatPanel({
               {brandName} · live conversation
             </p>
           </div>
-          <span className="chat-panel__hint">Live scene</span>
+        </div>
+
+        {asciiAvatar ? (
+          <pre
+            key={mood}
+            className="mascot-stage__ascii"
+            aria-label={`${mascotName} ${moodLabel} ASCII avatar`}
+          >
+            {asciiAvatar}
+          </pre>
+        ) : null}
+
+        <div className="mascot-stage__badges">
+          <span
+            key={mood}
+            className={`mood-badge mood-badge--${mood}`}
+            aria-live="polite"
+            aria-label={`Mood: ${mood}. ${moodLabel}`}
+          >
+            [{moodLabel}]
+          </span>
         </div>
 
         {suggestions.length > 0 && (

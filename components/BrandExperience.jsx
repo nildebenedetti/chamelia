@@ -164,13 +164,15 @@ function BrandScene({ brand, mode }) {
 
   return (
     <div className="brand-scene">
-      <MascotStage brand={brand} mood={mood} />
+      <MascotStage brand={brand} />
 
       <ChatPanel
         slug={brand.brandId}
         brandName={brand.brandName}
         mascotName={brand.mascotName}
         icebreakers={brand.icebreakers}
+        avatarConfig={brand.avatarConfig}
+        mood={mood}
         onMoodChange={setMood}
       />
     </div>
