@@ -44,5 +44,5 @@ next-env.d.ts
 # macOS files
 .DS_Store
 
-# personal study documents
-/doc
+# white-label adaptation guide is kept local
+/doc/whitelabel-single-brand-guide.md
